@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Siam Sweet Sugar Price Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f7fc;
+      --panel: #ffffff;
+      --ink: #112033;
+      --muted: #61738b;
+      --line: #dbe5f2;
+      --blue: #1567d8;
+      --cyan: #02a8c8;
+      --green: #159b66;
+      --amber: #d98500;
+      --red: #cc3f4d;
+      --soft-blue: #eaf3ff;
+      --shadow: 0 18px 44px rgba(31, 64, 112, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(2, 168, 200, .18), transparent 34%),
+        linear-gradient(135deg, #f8fbff 0%, var(--bg) 100%);
+    }
+
+    a { color: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px clamp(16px, 3vw, 34px);
+      background: rgba(255, 255, 255, .88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 250px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0e55c8, #04a8c8 58%, #f1c155);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+      flex: 0 0 auto;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .link-button, button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link-button.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 308px minmax(0, 1fr) 340px;
+      gap: 16px;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      padding: 16px 16px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; margin-bottom: 6px; }
+    h2 { font-size: 18px; margin-bottom: 3px; }
+    h3 { font-size: 15px; margin-bottom: 8px; }
+    p, .small { color: var(--muted); font-size: 13px; margin-bottom: 0; }
+
+    .input-panel,
+    .decision-panel { overflow: hidden; }
+
+    .input-body,
+    .decision-body { padding: 14px 16px 16px; }
+
+    .control { margin-bottom: 16px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f4f7fb;
+    }
+
+    .scenario-grid button {
+      border: 0;
+      background: transparent;
+      padding: 8px 6px;
+      font-size: 13px;
+    }
+
+    .scenario-grid button.active {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .step b {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--soft-blue);
+      color: var(--blue);
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero-strip {
+      padding: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f4fb4, #1584de 58%, #05a8c6);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-strip::after {
+      content: "";
+      position: absolute;
+      inset: auto -70px -120px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.14);
+    }
+
+    .hero-strip p { color: rgba(255,255,255,.86); max-width: 900px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      padding: 14px;
+      min-height: 112px;
+    }
+
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.1;
+      margin: 8px 0 4px;
+    }
+
+    .chart-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .chart {
+      padding: 16px;
+      min-height: 100%;
+    }
+
+    svg {
+      width: 100%;
+      height: clamp(300px, 39vh, 430px);
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .data-card {
+      padding: 16px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      background: #f4f7fb;
+      position: sticky;
+      top: 0;
+    }
+
+    .risk-box {
+      padding: 14px;
+      border-left: 5px solid var(--amber);
+      border-radius: 8px;
+      background: #fff8eb;
+      margin-bottom: 12px;
+    }
+
+    .risk-box.good {
+      border-left-color: var(--green);
+      background: #eefaf4;
+    }
+
+    .risk-box.bad {
+      border-left-color: var(--red);
+      background: #fff0f2;
+    }
+
+    .decision-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .decision-item {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .decision-item strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .copy-link {
+      width: 100%;
+      margin-top: 12px;
+      border-color: var(--blue);
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard { grid-template-columns: 300px minmax(0, 1fr); }
+      .decision-panel { grid-column: 1 / -1; }
+      .decision-body {
+        display: grid;
+        grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr);
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 850px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .dashboard, .chart-panel, .decision-body { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .kpis, .scenario-grid { grid-template-columns: 1fr; }
+      .brand { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <strong>Siam Sweet Sugar Price Dashboard</strong>
+          <span>AI Forecast + Dynamic Hedging | 2026 Marketing Plan</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="panel input-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Input & Interaction</h2>
+            <p>ผู้ใช้เลือกข้อมูล ระยะ forecast และระดับ risk</p>
+          </div>
+        </div>
+        <div class="input-body">
+          <div class="control">
+            <label for="dataset">Dataset</label>
+            <select id="dataset">
+              <option>Sugar + Weather + Macro + Fund Position</option>
+              <option>Sugar Historical Only</option>
+              <option>External Factors Scenario</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="horizon">Forecast horizon <strong><span id="horizonValue">7</span> days</strong></label>
+            <input id="horizon" type="range" min="1" max="14" value="7" />
+          </div>
+
+          <div class="control">
+            <label for="risk">Risk tolerance <strong><span id="riskValue">Medium</span></strong></label>
+            <input id="risk" type="range" min="1" max="3" value="2" />
+          </div>
+
+          <div class="control">
+            <label for="exposure">Purchase exposure <strong>tons</strong></label>
+            <input id="exposure" type="number" min="100" step="100" value="1200" />
+          </div>
+
+          <h3>Scenario</h3>
+          <div class="scenario-grid" role="tablist" aria-label="Scenario">
+            <button class="active" data-mode="base">Base</button>
+            <button data-mode="oil">Oil Spike</button>
+            <button data-mode="weather">Drought</button>
+          </div>
+
+          <div class="pipeline" aria-label="System solution process">
+            <div class="step"><b>1</b><div><strong>Data Ingestion</strong><p>Sugar price, Brazil weather, Brent oil, USD/BRL, fund position</p></div></div>
+            <div class="step"><b>2</b><div><strong>Data Treatment</strong><p>Clean missing data, align date, create lag price and 7-day change</p></div></div>
+            <div class="step"><b>3</b><div><strong>AI Forecast</strong><p>Direct forecasting, Lasso regression, seasonality, residual check</p></div></div>
+            <div class="step"><b>4</b><div><strong>Decision Support</strong><p>Recommend hedge ratio for margin protection</p></div></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main">
+        <section class="panel hero-strip">
+          <h1>Components of the System Solution</h1>
+          <p>ปรับกระบวนการจากการตัดสินใจด้วย historical data + expert judgment ไปสู่ dashboard เดียวที่รับข้อมูล วิเคราะห์ forecast และแนะนำ dynamic hedging เพื่อรักษา margin ของบริษัทผลิตน้ำตาลที่เป็น price taker</p>
+        </section>
+
+        <section class="kpis" aria-label="Output KPIs">
+          <article class="panel kpi"><span>Forecast close price</span><strong><span id="forecastPrice">15.46</span></strong><span>cents/lb</span></article>
+          <article class="panel kpi"><span>Expected change</span><strong><span id="expectedChange">2.66%</span></strong><span>7-day direct forecast</span></article>
+          <article class="panel kpi"><span>Recommended hedge</span><strong><span id="hedgeRatio">62%</span></strong><span>dynamic hedging</span></article>
+          <article class="panel kpi"><span>Decision signal</span><strong><span id="signal">Hedge more</span></strong><span>margin protection</span></article>
+        </section>
+
+        <section class="chart-panel">
+          <article class="panel chart">
+            <div class="panel-header" style="padding:0 0 10px;border-bottom:0">
+              <div>
+                <h2>Output: Sugar Price Forecast</h2>
+                <p>อิงข้อมูลจาก PDF: average 15.06 cents/lb, T+0/T+7 correlation 0.9884, 7-day volatility 5.4139%</p>
+              </div>
+            </div>
+            <svg viewBox="0 0 760 330" role="img" aria-label="Sugar price forecast chart">
+              <defs>
+                <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#1567d8" stop-opacity=".28"/>
+                  <stop offset="100%" stop-color="#1567d8" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="760" height="330" fill="#fff"/>
+              <line x1="52" y1="34" x2="52" y2="274" stroke="#dbe5f2"/>
+              <line x1="52" y1="274" x2="728" y2="274" stroke="#dbe5f2"/>
+              <line x1="52" y1="93" x2="728" y2="93" stroke="#edf2f8"/>
+              <line x1="52" y1="174" x2="728" y2="174" stroke="#edf2f8"/>
+              <text x="10" y="39" font-size="12" fill="#61738b">35.31</text>
+              <text x="18" y="178" font-size="12" fill="#61738b">15.06</text>
+              <text x="20" y="274" font-size="12" fill="#61738b">4.96</text>
+              <path d="M52 222 C96 198, 124 225, 170 200 S248 172, 296 184 S382 126, 438 140 S520 152, 572 116 S650 103, 728 94 L728 274 L52 274 Z" fill="url(#area)"/>
+              <path d="M52 222 C96 198, 124 225, 170 200 S248 172, 296 184 S382 126, 438 140 S520 152, 572 116 S650 103, 728 94" fill="none" stroke="#1567d8" stroke-width="4"/>
+              <path id="scenarioLine" d="M520 152 C572 120, 630 108, 728 94" fill="none" stroke="#159b66" stroke-width="4" stroke-dasharray="8 8"/>
+              <circle id="scenarioDot" cx="728" cy="94" r="7" fill="#159b66"/>
+              <text x="52" y="308" font-size="12" fill="#61738b">Historical pattern + AI forecast scenario</text>
+            </svg>
+            <div class="legend">
+              <span><i class="dot" style="background:#1567d8"></i>Historical price</span>
+              <span><i class="dot" style="background:#159b66"></i>Forecast scenario</span>
+              <span><i class="dot" style="background:#d98500"></i>Risk threshold</span>
+            </div>
+          </article>
+
+          <article class="panel data-card">
+            <h2>Data Collection & Treatment</h2>
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Business meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Sugar prices</td><td>Target variable, seasonality, price momentum</td></tr>
+                <tr><td>Brazil weather</td><td>Supply indicator: rainfall, temperature, soil moisture</td></tr>
+                <tr><td>Brent oil</td><td>Ethanol substitution affects sugar supply</td></tr>
+                <tr><td>USD/BRL</td><td>Export incentive from Brazil and global price pressure</td></tr>
+                <tr><td>Fund position</td><td>Market sentiment from long/short/net position</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+      </section>
+
+      <aside class="panel decision-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Business Decision Output</h2>
+            <p>ผลลัพธ์สำหรับผู้บริหารและทีม hedging</p>
+          </div>
+        </div>
+        <div class="decision-body">
+          <div>
+            <div id="riskBox" class="risk-box">
+              <h3>Dynamic Hedging Action</h3>
+              <p id="decisionText">เพิ่ม hedge เพื่อป้องกันต้นทุน เมื่อ forecast ชี้ว่าราคามี momentum ขึ้นและความผันผวน 7 วันยังสูง</p>
+            </div>
+          </div>
+
+          <div class="decision-list">
+            <div class="decision-item">
+              <strong>Financial KPI</strong>
+              <p>รักษา margin ให้เสถียร ลดความเสี่ยงจาก max gain 28.76% และ max loss -20.30% ใน 7 วัน</p>
+            </div>
+            <div class="decision-item">
+              <strong>Process KPI</strong>
+              <p>ใช้ AI forecast แทนการพึ่ง expert judgment อย่างเดียว พร้อม feedback loop และ retrain model</p>
+            </div>
+            <div class="decision-item">
+              <strong>Strategy Fit</strong>
+              <p>สนับสนุน cost leadership เพราะบริษัทเป็น price taker จึงต้องควบคุมต้นทุนและ hedge อย่างมีจังหวะ</p>
+            </div>
+            <div class="decision-item">
+              <strong>Model Control</strong>
+              <p>ตรวจ residual analysis เพื่อรู้ข้อจำกัดของโมเดลเมื่อเกิด shock หรือ regime shift ในตลาดจริง</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const horizon = document.querySelector("#horizon");
+    const risk = document.querySelector("#risk");
+    const exposure = document.querySelector("#exposure");
+    const horizonValue = document.querySelector("#horizonValue");
+    const riskValue = document.querySelector("#riskValue");
+    const forecastPrice = document.querySelector("#forecastPrice");
+    const expectedChange = document.querySelector("#expectedChange");
+    const hedgeRatio = document.querySelector("#hedgeRatio");
+    const signal = document.querySelector("#signal");
+    const riskBox = document.querySelector("#riskBox");
+    const decisionText = document.querySelector("#decisionText");
+    const scenarioLine = document.querySelector("#scenarioLine");
+    const scenarioDot = document.querySelector("#scenarioDot");
+    const buttons = document.querySelectorAll("[data-mode]");
+    let mode = "base";
+
+    function updateDashboard() {
+      const day = Number(horizon.value);
+      const tolerance = Number(risk.value);
+      const size = Number(exposure.value || 1200);
+      const modeImpact = mode === "oil" ? 1.25 : mode === "weather" ? 1.7 : 1;
+      const expected = 0.2555 * day * modeImpact;
+      const price = 15.06 * (1 + expected / 100);
+      const volatility = 5.4139 * Math.sqrt(day / 7) * modeImpact;
+      const toleranceCut = tolerance === 1 ? 18 : tolerance === 2 ? 8 : -4;
+      const hedge = Math.max(20, Math.min(92, 52 + expected * 5 + volatility * 1.7 + size / 850 - toleranceCut));
+
+      horizonValue.textContent = day;
+      riskValue.textContent = tolerance === 1 ? "Low" : tolerance === 2 ? "Medium" : "High";
+      forecastPrice.textContent = price.toFixed(2);
+      expectedChange.textContent = expected.toFixed(2) + "%";
+      hedgeRatio.textContent = Math.round(hedge) + "%";
+
+      riskBox.className = "risk-box";
+      if (hedge >= 72) {
+        signal.textContent = "Hedge strongly";
+        riskBox.classList.add("bad");
+        decisionText.textContent = "เพิ่ม hedge ในสัดส่วนสูง เพราะ scenario ชี้ว่าราคาอาจเร่งขึ้นและความผันผวนสูง เสี่ยงกระทบต้นทุนและ margin";
+      } else if (hedge <= 45) {
+        signal.textContent = "Hold hedge";
+        riskBox.classList.add("good");
+        decisionText.textContent = "คง hedge ในระดับต่ำถึงกลาง เพื่อเปิดโอกาสรับประโยชน์หากราคาปรับดีขึ้นและความเสี่ยงยังควบคุมได้";
+      } else {
+        signal.textContent = "Hedge more";
+        decisionText.textContent = "เพิ่ม hedge เพื่อป้องกันต้นทุน เมื่อ forecast ชี้ว่าราคามี momentum ขึ้นและความผันผวน 7 วันยังสูง";
+      }
+
+      const endY = mode === "weather" ? 58 : mode === "oil" ? 74 : 94;
+      scenarioLine.setAttribute("d", `M520 152 C572 ${endY + 30}, 630 ${endY + 14}, 728 ${endY}`);
+      scenarioDot.setAttribute("cy", String(endY));
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        mode = button.dataset.mode;
+        updateDashboard();
+      });
+    });
+
+    [horizon, risk, exposure].forEach((input) => input.addEventListener("input", updateDashboard));
+
+    updateDashboard();
+  </script>
+</body>
+</html>
